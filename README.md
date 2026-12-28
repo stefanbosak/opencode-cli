@@ -17,9 +17,9 @@
 <!-- VERSION_INFO_START -->
 | Component | Version |
 |-----------|---------|
-| **Anomaly Innovations opencode CLI** | [`1.19.6`](https://github.com/anomalyco/opencode/releases/tag/v1.19.6) |
+| **Anomaly Innovations opencode CLI** | [`2.6.7`](https://github.com/anomalyco/opencode/releases/tag/v2.6.7) |
 
-> 🔄 Last updated: 2026-11-17T07:24:56Z · [Build #106](https://github.com/stefanbosak/opencode-cli/actions/runs/44038135391)
+> 🔄 Last updated: 2026-12-28T19:00:06Z · [Build #120](https://github.com/stefanbosak/opencode-cli/actions/runs/52363092414)
 <!-- VERSION_INFO_END -->
 
 ---
