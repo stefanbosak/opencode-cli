@@ -1,12 +1,11 @@
 #!/bin/bash
 #
-# Anomaly Innovations opencode CLI runner wrapper
+# CLI runner wrapper
 #
 
 #
-# Docker container Anomaly Innovations opencode CLI wrapper
-#
-opencode() {
+# CLI tool wrapper
+run() {
   # extract repository name
   export CWD="$(basename $(dirname $(realpath "${0}")))"
 
@@ -41,19 +40,36 @@ opencode() {
     fi
   fi
 
-   # pull up-to-date image and start opencode
-  docker run --quiet --rm -it --pull=always --cpus=4 --memory=1G \
+  # CLI tool name, arguments
+  TOOL=${CWD/-cli/}
+  TOOL_ARGS=("")
+
+  # docker options and limits
+  GPU_OPTIONS='all,"capabilities=gpu"'
+  CPU_LIMIT="$(($(nproc) / 2))"
+  MEMORY_LIMIT="$(($(free -k | awk '/^Mem:/{print $NF}')/2))k"
+  PID_LIMIT=500
+
+  # pull up-to-date image and start CLI tool
+  docker run --quiet --rm -it --pull=always \
+    --name="${TOOL}" \
+    --cpus="${CPU_LIMIT}" \
+    --memory="${MEMORY_LIMIT}" \
+    --memory-swap="${MEMORY_LIMIT}" \
+    --memory-reservation="256M" \
+    --gpus "${GPU_OPTIONS}" \
+    --pids-limit=${PID_LIMIT} \
     --group-add "${DOCKER_GID}" \
-    --env-file "${HOME}/.opencode/.env" \
+    --env-file "${HOME}/.${TOOL}/.env" \
     -v /var/run/docker.sock:/var/run/docker.sock \
-    -v "${HOME}/.opencode:/home/${USER}/.opencode" \
+    -v "${HOME}/.${TOOL}:/home/${USER}/.${TOOL}" \
     -v "${HOME}/workspace:/workspace" \
     -v "${HOME}/.docker:/home/${USER}/.docker:ro" \
     -v "${HOME}/.docker/mcp:/home/${USER}/.docker/mcp" \
     -w "/workspace" \
     "${CONTAINER_IMAGE}" \
-    opencode "$@"
+    "${TOOL}" "${TOOL_ARGS[@]}" "${@}"
 }
 
 # run
-opencode "${@}"
+run "${@}"
